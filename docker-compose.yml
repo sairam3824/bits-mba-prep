@@ -1,0 +1,40 @@
+# BITS Pilani MBA Placement Prep -- production service.
+#
+#   docker compose up -d --build     build and start (or update) -- normally via deployment/deploy.sh
+#   docker compose logs -f app       follow logs
+#   docker compose ps                status, including the health check
+#
+# MySQL is NOT part of this file: it runs outside Docker and is reached through
+# DB_HOST in .env. Every directory that holds data is a bind mount onto the
+# server, so `docker compose down` or an image rebuild loses nothing.
+
+services:
+  app:
+    build: .
+    image: mba-prep:latest
+    container_name: mba-prep
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Asia/Kolkata}
+      APP_LOG_DIR: /logs
+      CORS_ORIGINS: ""
+    ports:
+      # loopback only: the public reaches the app through Nginx on 80/443.
+      # 8001 by default so it can share a server with the TA dashboard (8000).
+      - "127.0.0.1:${APP_PORT:-8001}:8000"
+    volumes:
+      - ${HOST_APP_LOG_DIR:-/server/mba_prep/application_logs}:/logs
+    extra_hosts:
+      # lets DB_HOST=host.docker.internal reach a MySQL on this same server
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          cpus: "${APP_CPUS:-1}"
+          memory: ${APP_MEMORY:-1g}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

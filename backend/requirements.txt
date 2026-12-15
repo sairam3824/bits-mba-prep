@@ -1,0 +1,5 @@
+cryptography==50.0.0
+fastapi==0.141.1
+PyMySQL==1.2.0
+SQLAlchemy==2.0.52
+uvicorn==0.52.4

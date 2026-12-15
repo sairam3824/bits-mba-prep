@@ -1,0 +1,27 @@
+# logrotate rules for the MBA Prep portal. Install on the server with:
+#   sudo cp deployment/logrotate/mba-prep /etc/logrotate.d/mba-prep
+#   sudo logrotate --debug /etc/logrotate.d/mba-prep     # dry run
+# Adjust the paths if HOST_APP_LOG_DIR / HOST_DEPLOY_LOG_DIR differ.
+
+# Written by the container (uid 10002). The app reopens app.log itself once it
+# has been moved (WatchedFileHandler), so logrotate must not create it.
+/server/mba_prep/application_logs/app.log {
+    weekly
+    maxsize 10M
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    nocreate
+}
+
+# Appended to by the backup and restore-test cron jobs.
+/server/mba_prep/deployment_logs/backup.log /server/mba_prep/deployment_logs/restore_test.log {
+    monthly
+    rotate 12
+    compress
+    delaycompress
+    missingok
+    notifempty
+}

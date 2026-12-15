@@ -1,0 +1,12 @@
+# Backup schedule for the MBA Prep portal. Install for the backup owner with:
+#   crontab -e      (as that user)   and paste the lines below,
+# adjusting /server/mba_prep/app and /server/mba_prep/deployment_logs to the real paths.
+# Times are staggered from the TA dashboard's 02:30 / 04:00 jobs.
+#
+# min hour dom mon dow   command
+
+# 03:00 every night: daily backup; Sundays also kept as weekly, the 1st as monthly.
+0 3 * * *    /server/mba_prep/app/deployment/backup/backup_db.sh >> /server/mba_prep/deployment_logs/backup.log 2>&1
+
+# 04:30 every Sunday: restore the newest backup into a scratch database and check row counts.
+30 4 * * 0   /server/mba_prep/app/deployment/backup/restore_db.sh --test latest >> /server/mba_prep/deployment_logs/restore_test.log 2>&1

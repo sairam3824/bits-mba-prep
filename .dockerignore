@@ -1,0 +1,29 @@
+# Keep the build context to code only: no secrets, no data, no build output.
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+node_modules
+dist
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+
+*.sql.gz
+*.dump
+db_export
+*.log
+
+# Supabase SQL is for the optional Supabase mode only
+supabase
+
+# Deployment tooling runs on the host, not in the container
+deployment
+!deployment/docker-entrypoint.sh
+
+.DS_Store
+.vscode
+.idea
